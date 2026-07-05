@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/kurobeats/Lingua-Technis/refs/heads/main/logo.png" alt="Lingua-Technis Logo" width="300">
+  <img src="logo.png" alt="Lingua-Technis Logo" width="300">
 </p>
 
 # Lingua-Technis
