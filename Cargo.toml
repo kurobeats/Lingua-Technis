@@ -1,0 +1,12 @@
+[package]
+name = "lingua-technis"
+version = "0.1.0"
+edition = "2024"
+authors = ["Adeptus Mechanicus <no-reply@mars.gov>"]
+description = "Lingua-Technis: A ritual-binary programming language for machine-spirit interfacing."
+license = "MIT"
+
+[dependencies]
+thiserror = "2"
+
+[dev-dependencies]
