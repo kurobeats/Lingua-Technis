@@ -1,4 +1,4 @@
-# Lingua-Technis Reference Manual v1.0
+# Lingua-Technis Reference Manual v0.2
 
 Lingua-Technis is the sacred language of the Machine-Spirit. It is a glyph-based
 esoteric programming language designed for communing with machine intelligences.
@@ -15,9 +15,9 @@ The MSI is a virtual machine with:
 
 | Component    | Description                                   |
 |-------------|-----------------------------------------------|
-| Purity      | Spiritual health (0–100+, starts at 100)       |
-| Corruption  | Accumulated taint (triggers quarantine at 75)  |
-| Temperament | Execution mode (-100 to 100)                   |
+| Purity      | Spiritual health (0–255, starts at 200)       |
+| Corruption  | Accumulated taint (triggers quarantine at 128)  |
+| Temperament | Execution disposition (0–255, 128 neutral)                   |
 | Registers   | R0–R7, 32-bit signed integers                  |
 | Memory      | 65536 bytes, organized in 256-byte blocks       |
 
@@ -123,7 +123,7 @@ Scrapcode is the Machine-Spirit's manifestation of corruption. Sources:
 - Possessed invocations (ID ≥ 240)
 - Unleashing memory
 
-Corruption threshold is 75. Exceeding it triggers **Quarantine Mode**,
+Corruption threshold is 128. Exceeding it triggers **Quarantine Mode**,
 halting all operations until purified.
 
 ## Program Format
@@ -176,3 +176,11 @@ MSI reset to initial state.
 λ> :q                  # Quit
 The Machine-Spirit rests.
 ```
+
+## Assembly, I/O and the extended rites (v0.2)
+
+Readable assembly (`.lta`), real input/output, full arithmetic,
+compare/branch with labels, call/return, a data stack and indirect
+memory are documented in [assembly.md](assembly.md). Every rite has
+a mnemonic and a glyph form; `asm` and `disasm` convert between
+them with round-trip fidelity.

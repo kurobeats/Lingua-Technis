@@ -1,13 +1,15 @@
 /// Macro invocation tests — ◌◊◌ execution.
 use lingua_technis::compiler::compile;
-use lingua_technis::macros::executor::{execute_macro, can_invoke};
 use lingua_technis::macros::definition::{Macro, MacroRegistry};
+use lingua_technis::macros::executor::{can_invoke, execute_macro};
 use lingua_technis::parser::ast::RiteNode;
 use lingua_technis::runtime::msi::MSI;
 
 #[test]
 fn test_macro_invocation_sets_r0() {
-    let source = "◌◊◌ 00001111 ▣▢▣";
+    // v0.2: invocation executes the defined body (here binding 15),
+    // rather than merely recording the macro id in R0.
+    let source = "⌬⌬◊ 00001111 ▣▢▣\n⌬⌬⌬ 00000000_00001111 ▣▢▣\n●●◊ 00000000 ▣▢▣\n◌◊◌ 00001111 ▣▢▣";
     let msi = compile(source).unwrap();
     assert_eq!(msi.registers[0], 15);
 }
@@ -16,10 +18,10 @@ fn test_macro_invocation_sets_r0() {
 fn test_execute_macro_via_registry() {
     let mut msi = MSI::new();
     let mut reg = MacroRegistry::new();
-    reg.register(Macro::new(1, vec![
-        RiteNode::Binding(99),
-        RiteNode::Termination,
-    ]));
+    reg.register(Macro::new(
+        1,
+        vec![RiteNode::Binding(99), RiteNode::Termination],
+    ));
     execute_macro(&mut msi, 1, &reg).unwrap();
     assert_eq!(msi.registers[0], 99);
     assert!(msi.halted);

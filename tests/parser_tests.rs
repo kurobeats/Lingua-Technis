@@ -1,7 +1,7 @@
-use lingua_technis::parser::glyph_lexer::{lex_glyph, Glyph};
-use lingua_technis::parser::binary_decoder::{decode_binary, decode_u16, parse_numeric};
-use lingua_technis::parser::ast::{RiteNode, RiteSuffix};
 use lingua_technis::compiler::parse;
+use lingua_technis::parser::ast::{RiteNode, RiteSuffix};
+use lingua_technis::parser::binary_decoder::{decode_binary, decode_u16, parse_numeric};
+use lingua_technis::parser::glyph_lexer::{Glyph, lex_glyph};
 
 #[test]
 fn test_glyph_lexer_valid() {
@@ -40,10 +40,7 @@ fn test_decode_binary_empty() {
 
 #[test]
 fn test_decode_binary_multiple() {
-    assert_eq!(
-        decode_binary("01000001_01000010").unwrap(),
-        vec![65, 66]
-    );
+    assert_eq!(decode_binary("01000001_01000010").unwrap(), vec![65, 66]);
 }
 
 #[test]
@@ -110,7 +107,10 @@ fn test_parse_unleash_suffix() {
 fn test_parse_calculation() {
     let program = parse("⊕ 00000000_00000001").unwrap();
     assert_eq!(program.len(), 1);
-    assert!(matches!(program[0].rite, RiteNode::Calculation { a: 0, b: 1 }));
+    assert!(matches!(
+        program[0].rite,
+        RiteNode::Calculation { a: 0, b: 1 }
+    ));
 }
 
 #[test]

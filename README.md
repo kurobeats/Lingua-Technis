@@ -8,9 +8,9 @@ A ritual-binary programming language for interfacing with machine-spirits, cogit
 
 ## Status
 
-Active development under the Adeptus Mechanicus. **v0.1.0** — stable.
+Active development under the Adeptus Mechanicus. **v0.2.0** — The Litany Made Plain.
 
-~250 tests passing. Full parser + runtime + scrapcode engine + invocation system + macro system implemented.
+320 tests passing. Glyph parser + readable assembly + runtime with real I/O, arithmetic, branches, calls and indirect memory + scrapcode engine + invocation system + real macros + step debugger.
 
 ## Overview
 
@@ -46,6 +46,13 @@ The MSI tracks:
 | ●●◊     | Termination       | Halt / close macro        |
 | ⌬⌬◊     | Macro Definition  | Begin ritual macro        |
 | ◌◊◌     | Macro Invocation  | Invoke defined macro      |
+
+Extended rites (v0.2) add I/O, arithmetic, branches, calls, a data
+stack and indirect memory — Inscription ⌖⌖⌖, Transmutation ●▢●,
+Discernment ▣●▣, Pilgrimage ◌●◌, conditional pilgrimage ▢◊▢,
+Summoning ⌬▢⌬, Return ◊▢◊, Offering ▣▣▣, Reclamation ◌◌◌,
+Gaze ⌖▢⌖, Imprint ▢●▢, Supplication ◊◊◊, Proclamation ⌬●⌬,
+Stillness ▢◌▢. See [docs/assembly.md](docs/assembly.md).
 
 ## Rite Suffixes
 
@@ -102,11 +109,16 @@ make repl
 
 | File                        | Description                              |
 |-----------------------------|------------------------------------------|
-| `examples/hello_world.ltp`  | Reveal "Hello World" with sanctification |
+| `examples/hello.lta` / `examples/glyph/hello.ltp` | Hello, World! (both forms) |
+| `examples/fib.lta` (+ glyph) | First ten Fibonacci numbers |
+| `examples/fizzbuzz.lta` (+ glyph) | FizzBuzz 1–30 |
+| `examples/cat.lta` (+ glyph) | Echo stdin to stdout |
+| `examples/guess.lta` (+ glyph) | Guess-the-number game |
+| `examples/hello_world.ltp`  | Reveal + proclaim "Hello World" (glyph) |
 | `examples/purification.ltp` | Revelation + ritual purification         |
 | `examples/invocation.ltp`   | Seal spirit invocation                   |
 | `examples/macro_definition.ltp` | Multi-step ritual macro              |
-| `examples/macro_invocation.ltp` | Invoke defined macro                 |
+| `examples/macro_invocation.ltp` | Define + invoke a macro              |
 
 ## Lore
 

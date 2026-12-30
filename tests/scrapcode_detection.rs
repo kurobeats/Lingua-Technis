@@ -1,7 +1,6 @@
+use lingua_technis::compiler::compile;
 /// Scrapcode detection tests — spec-correct corruption deltas.
 use lingua_technis::scrapcode::detector::detect_corruption;
-use lingua_technis::parser::glyph_lexer::lex_glyph_seq;
-use lingua_technis::compiler::compile;
 
 #[test]
 fn test_invalid_glyph_corruption_delta() {

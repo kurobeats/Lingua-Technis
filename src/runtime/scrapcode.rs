@@ -1,7 +1,6 @@
 /// Runtime scrapcode state machine.
 ///
 /// Tracks corruption spread patterns and emission of scrapcode flags.
-
 pub struct ScrapcodeState {
     /// Number of corruption events detected this execution
     pub events: u32,

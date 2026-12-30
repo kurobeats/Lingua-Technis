@@ -1,8 +1,8 @@
 use lingua_technis::parser::ast::RiteNode;
+use lingua_technis::parser::ast::RiteSuffix;
 use lingua_technis::runtime::msi::MSI;
 use lingua_technis::semantics::rites::evaluate_rite;
 use lingua_technis::semantics::suffix::apply_suffix;
-use lingua_technis::parser::ast::RiteSuffix;
 
 #[test]
 fn test_revelation_increases_purity() {

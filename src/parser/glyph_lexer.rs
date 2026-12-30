@@ -14,6 +14,53 @@ pub enum Glyph {
     Termination,     // ●●◊   §3.8
     MacroDefinition, // ⌬⌬◊   §7
     MacroInvocation, // ◌◊◌   §7
+    // Extended rites (v0.2)
+    Inscription,           // ⌖⌖⌖
+    Transmutation,         // ●▢●
+    Discernment,           // ▣●▣
+    Pilgrimage,            // ◌●◌
+    ConditionalPilgrimage, // ▢◊▢
+    Summoning,             // ⌬▢⌬
+    Return,                // ◊▢◊
+    Offering,              // ▣▣▣
+    Reclamation,           // ◌◌◌
+    Gaze,                  // ⌖▢⌖
+    Imprint,               // ▢●▢
+    Supplication,          // ◊◊◊
+    Proclamation,          // ⌬●⌬
+    Stillness,             // ▢◌▢
+}
+
+impl Glyph {
+    /// Canonical 3-character glyph text.
+    pub fn text(self) -> &'static str {
+        match self {
+            Glyph::Revelation => "◊●◊",
+            Glyph::Decision => "▣◊▣",
+            Glyph::Binding => "⌬⌬⌬",
+            Glyph::Invocation => "◌▢◌",
+            Glyph::Calculation => "●◊●",
+            Glyph::Purification => "⌬◊⌬",
+            Glyph::Continuance => "▢▢▢",
+            Glyph::Termination => "●●◊",
+            Glyph::MacroDefinition => "⌬⌬◊",
+            Glyph::MacroInvocation => "◌◊◌",
+            Glyph::Inscription => "⌖⌖⌖",
+            Glyph::Transmutation => "●▢●",
+            Glyph::Discernment => "▣●▣",
+            Glyph::Pilgrimage => "◌●◌",
+            Glyph::ConditionalPilgrimage => "▢◊▢",
+            Glyph::Summoning => "⌬▢⌬",
+            Glyph::Return => "◊▢◊",
+            Glyph::Offering => "▣▣▣",
+            Glyph::Reclamation => "◌◌◌",
+            Glyph::Gaze => "⌖▢⌖",
+            Glyph::Imprint => "▢●▢",
+            Glyph::Supplication => "◊◊◊",
+            Glyph::Proclamation => "⌬●⌬",
+            Glyph::Stillness => "▢◌▢",
+        }
+    }
 }
 
 /// Lex a multi-char glyph prefix. Returns (glyph, char_count).
@@ -37,6 +84,20 @@ pub fn lex_glyph_seq(input: &str) -> Result<(Glyph, usize), ScrapcodeError> {
         ('●', '●', '◊') => Ok((Glyph::Termination, 3)),
         ('⌬', '⌬', '◊') => Ok((Glyph::MacroDefinition, 3)),
         ('◌', '◊', '◌') => Ok((Glyph::MacroInvocation, 3)),
+        ('⌖', '⌖', '⌖') => Ok((Glyph::Inscription, 3)),
+        ('●', '▢', '●') => Ok((Glyph::Transmutation, 3)),
+        ('▣', '●', '▣') => Ok((Glyph::Discernment, 3)),
+        ('◌', '●', '◌') => Ok((Glyph::Pilgrimage, 3)),
+        ('▢', '◊', '▢') => Ok((Glyph::ConditionalPilgrimage, 3)),
+        ('⌬', '▢', '⌬') => Ok((Glyph::Summoning, 3)),
+        ('◊', '▢', '◊') => Ok((Glyph::Return, 3)),
+        ('▣', '▣', '▣') => Ok((Glyph::Offering, 3)),
+        ('◌', '◌', '◌') => Ok((Glyph::Reclamation, 3)),
+        ('⌖', '▢', '⌖') => Ok((Glyph::Gaze, 3)),
+        ('▢', '●', '▢') => Ok((Glyph::Imprint, 3)),
+        ('◊', '◊', '◊') => Ok((Glyph::Supplication, 3)),
+        ('⌬', '●', '⌬') => Ok((Glyph::Proclamation, 3)),
+        ('▢', '◌', '▢') => Ok((Glyph::Stillness, 3)),
         _ => try_legacy_glyph(Some(chars[0])),
     }
 }
@@ -93,7 +154,10 @@ pub fn lex_suffix(ch: char) -> Result<RiteSuffix, ScrapcodeError> {
         '+' => Ok(RiteSuffix::LegacySanctify),
         '!' => Ok(RiteSuffix::LegacyUnleash),
         '~' => Ok(RiteSuffix::LegacyBind),
-        _ => Err(ScrapcodeError::BadOrdering(format!("Unknown suffix: '{}'", ch))),
+        _ => Err(ScrapcodeError::BadOrdering(format!(
+            "Unknown suffix: '{}'",
+            ch
+        ))),
     }
 }
 

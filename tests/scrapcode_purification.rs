@@ -1,6 +1,8 @@
-/// Scrapcode purification tests — all purification codes.
-use lingua_technis::scrapcode::purge::{minor_purge, major_purge, full_purge, purify_memory, purification_cost};
 use lingua_technis::runtime::msi::MSI;
+/// Scrapcode purification tests — all purification codes.
+use lingua_technis::scrapcode::purge::{
+    full_purge, major_purge, minor_purge, purification_cost, purify_memory,
+};
 
 #[test]
 fn test_minor_purge_works() {

@@ -1,7 +1,9 @@
-/// Scrapcode mutation tests — register flips, memory corruption, logic inversion.
-use lingua_technis::scrapcode::mutator::{mutate_register, mutate_memory, invert_rite, spread_corruption};
 use lingua_technis::parser::ast::RiteNode;
 use lingua_technis::runtime::msi::MSI;
+/// Scrapcode mutation tests — register flips, memory corruption, logic inversion.
+use lingua_technis::scrapcode::mutator::{
+    invert_rite, mutate_memory, mutate_register, spread_corruption,
+};
 
 #[test]
 fn test_mutation_register_bit_flip() {
@@ -50,7 +52,9 @@ fn test_no_inversion_below_threshold() {
 #[test]
 fn test_corruption_spread_radius() {
     let mut msi = MSI::new();
-    for i in 0..50 { msi.memory[i] = 0x00; }
+    for slot in msi.memory.iter_mut().take(50) {
+        *slot = 0x00;
+    }
     // corruption=10 → spread radius = 10
     spread_corruption(&mut msi, 25, 10);
     // Origin at 25: +0→25 ^0xAA, +1→26 ^0xAA, -1→24 ^0x55, +2→27 ^0xAA, -2→23 ^0x55, ...

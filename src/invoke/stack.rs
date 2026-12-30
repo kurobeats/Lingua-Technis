@@ -102,14 +102,16 @@ mod tests {
                 })
                 .unwrap();
         }
-        assert!(stack
-            .push(InvocationFrame {
-                spirit_id: 64,
-                return_pc: 64,
-                saved_registers: [0; 8],
-                params: vec![],
-            })
-            .is_err());
+        assert!(
+            stack
+                .push(InvocationFrame {
+                    spirit_id: 64,
+                    return_pc: 64,
+                    saved_registers: [0; 8],
+                    params: vec![],
+                })
+                .is_err()
+        );
     }
 
     #[test]

@@ -1,5 +1,5 @@
-use lingua_technis::invoke::engine::{invoke, InvocationResult};
-use lingua_technis::invoke::stack::{InvocationStack, InvocationFrame};
+use lingua_technis::invoke::engine::{InvocationResult, invoke};
+use lingua_technis::invoke::stack::{InvocationFrame, InvocationStack};
 use lingua_technis::runtime::msi::MSI;
 
 #[test]
@@ -61,9 +61,12 @@ fn test_user_spirit_returns_omen() {
 #[test]
 fn test_invocation_not_found() {
     let mut msi = MSI::new();
-    // 0x04 is in system range (0x00..0x0F) but has no handler
-    let result = invoke(&mut msi, 0x04, &[]);
-    assert!(result.is_err());
+    // v0.2: every system spirit 0x00..=0x0F has a handler; 0x04 is
+    // the Herald (proclaims its params). Possessed ids still error.
+    let result = invoke(&mut msi, 0x04, b"Hi");
+    assert!(result.is_ok());
+    assert_eq!(msi.io.output, b"Hi");
+    assert!(invoke(&mut msi, 0xF5, &[]).is_err());
 }
 
 //
@@ -99,14 +102,16 @@ fn test_stack_overflow() {
             })
             .unwrap();
     }
-    assert!(stack
-        .push(InvocationFrame {
-            spirit_id: 64,
-            return_pc: 64,
-            saved_registers: [0; 8],
-            params: vec![],
-        })
-        .is_err());
+    assert!(
+        stack
+            .push(InvocationFrame {
+                spirit_id: 64,
+                return_pc: 64,
+                saved_registers: [0; 8],
+                params: vec![],
+            })
+            .is_err()
+    );
 }
 
 #[test]

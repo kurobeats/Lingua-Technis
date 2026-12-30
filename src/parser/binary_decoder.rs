@@ -81,10 +81,7 @@ mod tests {
 
     #[test]
     fn test_decode_multiple_bytes() {
-        assert_eq!(
-            decode_binary("01000001_01000010").unwrap(),
-            vec![65, 66]
-        );
+        assert_eq!(decode_binary("01000001_01000010").unwrap(), vec![65, 66]);
     }
 
     #[test]
@@ -96,10 +93,7 @@ mod tests {
     #[test]
     fn test_decode_mixed_groups() {
         // 4-bit then 8-bit
-        assert_eq!(
-            decode_binary("0011_00001010").unwrap(),
-            vec![3, 10]
-        );
+        assert_eq!(decode_binary("0011_00001010").unwrap(), vec![3, 10]);
     }
 
     #[test]

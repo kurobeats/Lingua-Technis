@@ -1,5 +1,5 @@
 use lingua_technis::macros::definition::{Macro, MacroRegistry};
-use lingua_technis::macros::executor::{execute_macro, can_invoke, validate_macro};
+use lingua_technis::macros::executor::{can_invoke, execute_macro, validate_macro};
 use lingua_technis::parser::ast::RiteNode;
 use lingua_technis::runtime::msi::MSI;
 
@@ -55,10 +55,10 @@ fn test_macro_registry_overwrite() {
 fn test_execute_macro_basic() {
     let mut msi = MSI::new();
     let mut reg = MacroRegistry::new();
-    reg.register(Macro::new(1, vec![
-        RiteNode::Binding(42),
-        RiteNode::Termination,
-    ]));
+    reg.register(Macro::new(
+        1,
+        vec![RiteNode::Binding(42), RiteNode::Termination],
+    ));
     execute_macro(&mut msi, 1, &reg).unwrap();
     assert_eq!(msi.registers[0], 42);
     assert!(msi.halted);

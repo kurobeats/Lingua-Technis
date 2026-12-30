@@ -1,14 +1,19 @@
-/// Invocation nesting tests — stack behavior.
-use lingua_technis::invoke::stack::{InvocationStack, InvocationFrame};
 use lingua_technis::invoke::engine::invoke;
+/// Invocation nesting tests — stack behavior.
+use lingua_technis::invoke::stack::{InvocationFrame, InvocationStack};
 use lingua_technis::runtime::msi::MSI;
 
 #[test]
 fn test_stack_push_peek_pop() {
     let mut stack = InvocationStack::new();
-    stack.push(InvocationFrame {
-        spirit_id: 7, return_pc: 42, saved_registers: [0; 8], params: vec![1],
-    }).unwrap();
+    stack
+        .push(InvocationFrame {
+            spirit_id: 7,
+            return_pc: 42,
+            saved_registers: [0; 8],
+            params: vec![1],
+        })
+        .unwrap();
     assert_eq!(stack.depth(), 1);
     assert_eq!(stack.peek().unwrap().spirit_id, 7);
     let popped = stack.pop().unwrap();
@@ -20,13 +25,25 @@ fn test_stack_push_peek_pop() {
 fn test_stack_max_depth() {
     let mut stack = InvocationStack::new();
     for i in 0..64 {
-        stack.push(InvocationFrame {
-            spirit_id: i as u8, return_pc: i, saved_registers: [0; 8], params: vec![],
-        }).unwrap();
+        stack
+            .push(InvocationFrame {
+                spirit_id: i as u8,
+                return_pc: i,
+                saved_registers: [0; 8],
+                params: vec![],
+            })
+            .unwrap();
     }
-    assert!(stack.push(InvocationFrame {
-        spirit_id: 99, return_pc: 99, saved_registers: [0; 8], params: vec![],
-    }).is_err());
+    assert!(
+        stack
+            .push(InvocationFrame {
+                spirit_id: 99,
+                return_pc: 99,
+                saved_registers: [0; 8],
+                params: vec![],
+            })
+            .is_err()
+    );
 }
 
 #[test]

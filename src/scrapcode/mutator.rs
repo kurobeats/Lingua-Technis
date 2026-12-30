@@ -7,7 +7,7 @@ use crate::runtime::msi::MSI;
 /// - Flips register bits randomly
 /// - Swaps memory blocks
 /// - Inverts rite semantics (e.g. Revelation → Termination)
-
+///
 /// Mutate a register by flipping a random bit based on corruption level.
 pub fn mutate_register(msi: &mut MSI, reg: u8, corruption: i32) {
     if corruption <= 0 {

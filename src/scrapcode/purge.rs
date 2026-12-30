@@ -1,5 +1,5 @@
 use crate::parser::scrapcode_error::ScrapcodeError;
-use crate::runtime::msi::{MSI, INITIAL_PURITY, MAX_PURITY};
+use crate::runtime::msi::{INITIAL_PURITY, MAX_PURITY, MSI};
 
 /// Scrapcode purification engine.
 ///
@@ -7,14 +7,14 @@ use crate::runtime::msi::{MSI, INITIAL_PURITY, MAX_PURITY};
 /// - Minor purification: cleanses light taint
 /// - Major purification: removes significant corruption
 /// - Full purge: complete reset of corruption state
-
+///
 /// Attempt a minor purification (code 0x0000).
 pub fn minor_purge(msi: &mut MSI) -> Result<(), ScrapcodeError> {
     if msi.corruption > 50 {
         return Err(ScrapcodeError::PurificationFailed(0x0000));
     }
     msi.corruption = (msi.corruption - 5).max(0);
-    msi.purity = (msi.purity + 2).min(MAX_PURITY as i32);
+    msi.purity = (msi.purity + 2).min(MAX_PURITY);
     Ok(())
 }
 
@@ -24,7 +24,7 @@ pub fn major_purge(msi: &mut MSI) -> Result<(), ScrapcodeError> {
         return Err(ScrapcodeError::PurificationFailed(0x0001));
     }
     msi.corruption = (msi.corruption - 20).max(0);
-    msi.purity = (msi.purity + 10).min(MAX_PURITY as i32);
+    msi.purity = (msi.purity + 10).min(MAX_PURITY);
     Ok(())
 }
 

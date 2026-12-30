@@ -1,5 +1,5 @@
 /// Parser payload tests — binary payload decoding.
-use lingua_technis::parser::binary_decoder::{decode_binary, decode_u16, decode_u8, parse_numeric};
+use lingua_technis::parser::binary_decoder::{decode_binary, decode_u8, decode_u16, parse_numeric};
 
 #[test]
 fn test_decode_ascii_hello() {

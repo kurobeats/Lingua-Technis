@@ -1,8 +1,10 @@
-pub mod parser;
-pub mod runtime;
-pub mod semantics;
-pub mod scrapcode;
+pub mod assembly;
+pub mod compiler;
+pub mod debug;
 pub mod invoke;
 #[path = "macro/mod.rs"]
 pub mod macros;
-pub mod compiler;
+pub mod parser;
+pub mod runtime;
+pub mod scrapcode;
+pub mod semantics;

@@ -1,0 +1,13 @@
+; First ten Fibonacci numbers, one per line.
+        load    r1, 0           ; a
+        load    r2, 1           ; b
+        load    r3, 10          ; remaining
+loop:   out     r1, num
+        out     newline
+        add     r4, r1, r2
+        mov     r1, r2
+        mov     r2, r4
+        sub     r3, r3, 1
+        cmp     r3, 0
+        jgt     loop
+        halt

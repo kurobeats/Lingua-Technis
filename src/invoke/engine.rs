@@ -1,5 +1,5 @@
 use crate::parser::scrapcode_error::ScrapcodeError;
-use crate::runtime::msi::MSI;
+use crate::runtime::msi::{MSI, MachineIo};
 use crate::scrapcode::detector::detect_invocation_possession;
 
 /// Invocation return types.
@@ -17,21 +17,37 @@ pub enum InvocationResult {
 ///
 /// Invocations are identified by an 8-bit ID and a parameter vector.
 /// Possessed invocations (ID >= 240) trigger corruption.
-
 pub fn invoke(msi: &mut MSI, id: u8, params: &[u8]) -> Result<InvocationResult, ScrapcodeError> {
+    let mut io = std::mem::take(&mut msi.io);
+    let result = invoke_io(msi, id, params, &mut io);
+    msi.io = io;
+    result
+}
+
+pub fn invoke_io(
+    msi: &mut MSI,
+    id: u8,
+    params: &[u8],
+    io: &mut dyn MachineIo,
+) -> Result<InvocationResult, ScrapcodeError> {
     // Depth tracking (spec §8: recursion > 16 = scrapcode)
     msi.invocation_depth += 1;
     if msi.invocation_depth > 16 {
         msi.invocation_depth -= 1;
         return Err(ScrapcodeError::StackOverflow);
     }
-    let result = invoke_inner(msi, id, params);
+    let result = invoke_inner(msi, id, params, io);
     msi.invocation_depth -= 1;
     result
 }
 
 /// Inner dispatch — real spirit logic.
-fn invoke_inner(msi: &mut MSI, id: u8, params: &[u8]) -> Result<InvocationResult, ScrapcodeError> {
+fn invoke_inner(
+    msi: &mut MSI,
+    id: u8,
+    params: &[u8],
+    io: &mut dyn MachineIo,
+) -> Result<InvocationResult, ScrapcodeError> {
     // Check for invocation possession
     if detect_invocation_possession(id) {
         msi.corruption += 10;
@@ -59,7 +75,10 @@ fn invoke_inner(msi: &mut MSI, id: u8, params: &[u8]) -> Result<InvocationResult
         0x02 => {
             let sum: u8 = params.iter().copied().fold(0u8, u8::wrapping_add);
             msi.registers[1] = sum as i32;
-            Ok(InvocationResult::Binding { register: 1, value: sum })
+            Ok(InvocationResult::Binding {
+                register: 1,
+                value: sum,
+            })
         }
         0x03 => {
             let addr = msi.registers[0] as u16;
@@ -68,12 +87,51 @@ fn invoke_inner(msi: &mut MSI, id: u8, params: &[u8]) -> Result<InvocationResult
                 msi.write_byte(addr.wrapping_add(i as u16), b)?;
             }
             msi.registers[2] = count;
-            Ok(InvocationResult::Binding { register: 2, value: count as u8 })
+            Ok(InvocationResult::Binding {
+                register: 2,
+                value: count as u8,
+            })
         }
+        // 0x04 Herald: proclaim params as raw bytes.
+        0x04 => {
+            io.write(params);
+            msi.registers[0] = params.len() as i32;
+            Ok(InvocationResult::Blessing(params.to_vec()))
+        }
+        // 0x05 Listener: supplicate one byte into R0 (-1 at end).
+        0x05 => {
+            let value = io.read_byte().map(|b| b as i32).unwrap_or(-1);
+            msi.registers[0] = value;
+            Ok(InvocationResult::Blessing(vec![]))
+        }
+        // 0x06 Herald of Numbers: proclaim R0 in decimal.
+        0x06 => {
+            io.write(msi.registers[0].to_string().as_bytes());
+            Ok(InvocationResult::Blessing(vec![]))
+        }
+        // 0x07 Gaze: R0 = memory[R0 & 0xFFFF].
+        0x07 => {
+            let value = msi.memory[(msi.registers[0] & 0xFFFF) as usize] as i32;
+            msi.registers[0] = value;
+            Ok(InvocationResult::Blessing(vec![value as u8]))
+        }
+        // 0x08 Imprint: memory[R0 & 0xFFFF] = first param (or R1).
+        0x08 => {
+            let addr = (msi.registers[0] & 0xFFFF) as usize;
+            let value = params.first().copied().unwrap_or(msi.registers[1] as u8);
+            msi.memory[addr] = value;
+            Ok(InvocationResult::Binding { register: 1, value })
+        }
+        // Remaining system spirits are named but dormant: a blessing
+        // of silence rather than an error.
+        0x09..=0x0F => Ok(InvocationResult::Blessing(vec![])),
         0x10..=0xEF => {
             msi.purity -= 1;
             msi.registers[7] = id as i32;
-            Ok(InvocationResult::Omen(format!("Unregistered spirit id={}", id)))
+            Ok(InvocationResult::Omen(format!(
+                "Unregistered spirit id={}",
+                id
+            )))
         }
         _ => Err(ScrapcodeError::InvocationNotFound(id)),
     }

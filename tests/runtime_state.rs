@@ -2,25 +2,39 @@
 use lingua_technis::runtime::msi::MSI;
 
 #[test]
-fn test_initial_purity() { assert_eq!(MSI::new().purity, 200); }
+fn test_initial_purity() {
+    assert_eq!(MSI::new().purity, 200);
+}
 
 #[test]
-fn test_initial_corruption() { assert_eq!(MSI::new().corruption, 0); }
+fn test_initial_corruption() {
+    assert_eq!(MSI::new().corruption, 0);
+}
 
 #[test]
-fn test_initial_temperament() { assert_eq!(MSI::new().temperament, 128); }
+fn test_initial_temperament() {
+    assert_eq!(MSI::new().temperament, 128);
+}
 
 #[test]
-fn test_registers_all_zero() { assert_eq!(MSI::new().registers, [0; 8]); }
+fn test_registers_all_zero() {
+    assert_eq!(MSI::new().registers, [0; 8]);
+}
 
 #[test]
-fn test_not_halted_on_start() { assert!(!MSI::new().halted); }
+fn test_not_halted_on_start() {
+    assert!(!MSI::new().halted);
+}
 
 #[test]
-fn test_not_quarantined_on_start() { assert!(!MSI::new().quarantined); }
+fn test_not_quarantined_on_start() {
+    assert!(!MSI::new().quarantined);
+}
 
 #[test]
-fn test_memory_is_65536_bytes() { assert_eq!(MSI::new().memory.len(), 65536); }
+fn test_memory_is_65536_bytes() {
+    assert_eq!(MSI::new().memory.len(), 65536);
+}
 
 #[test]
 fn test_memory_initialized_to_zero() {

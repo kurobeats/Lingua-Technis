@@ -1,8 +1,8 @@
+use super::definition::MacroRegistry;
 use crate::parser::ast::RiteNode;
 use crate::parser::scrapcode_error::ScrapcodeError;
 use crate::runtime::msi::MSI;
 use crate::semantics::rites::evaluate_rite;
-use super::definition::MacroRegistry;
 
 /// Execute a macro by ID, expanding its body into the current execution context.
 pub fn execute_macro(
@@ -48,9 +48,7 @@ pub fn can_invoke(msi: &MSI, registry: &MacroRegistry, macro_id: u8) -> bool {
 /// ponytail: simple depth check, full cycle detection if macros get nested
 pub fn validate_macro(body: &[RiteNode], _registry: &MacroRegistry) -> Result<(), ScrapcodeError> {
     if body.is_empty() {
-        return Err(ScrapcodeError::Quarantined(
-            "Empty macro body".to_string(),
-        ));
+        return Err(ScrapcodeError::Quarantined("Empty macro body".to_string()));
     }
     // Check for nested macro invocation depth
     let invocation_count = body
@@ -74,10 +72,10 @@ mod tests {
     fn test_execute_macro_basic() {
         let mut msi = MSI::new();
         let mut reg = MacroRegistry::new();
-        reg.register(Macro::new(1, vec![
-            RiteNode::Binding(42),
-            RiteNode::Termination,
-        ]));
+        reg.register(Macro::new(
+            1,
+            vec![RiteNode::Binding(42), RiteNode::Termination],
+        ));
         execute_macro(&mut msi, 1, &reg).unwrap();
         assert_eq!(msi.registers[0], 42);
         assert!(msi.halted);

@@ -6,8 +6,129 @@
 /// - **Purity**: spiritual health (0–255). Starts at 200.
 /// - **Corruption**: scrapcode taint (0–255). Triggers quarantine at 128.
 /// - **Temperament**: execution disposition (0–255). 128 = neutral.
+use std::collections::VecDeque;
+use std::io::{BufRead, Read, Write};
 
 use crate::parser::scrapcode_error::ScrapcodeError;
+
+/// I/O channel between a program and the outside world.
+/// Supplication reads from it; Proclamation writes to it.
+pub trait MachineIo {
+    /// Next input byte, or None at end of input.
+    fn read_byte(&mut self) -> Option<u8>;
+    /// Next input line (without the newline), or None at end of input.
+    /// A final line without a trailing newline still counts.
+    fn read_line(&mut self) -> Option<Vec<u8>>;
+    fn write(&mut self, bytes: &[u8]);
+}
+
+/// In-memory I/O: feed `input`, collect `output`. Used by tests,
+/// the REPL, the debugger and `compile()`.
+#[derive(Debug, Default, Clone)]
+pub struct BufferedIo {
+    pub input: VecDeque<u8>,
+    pub output: Vec<u8>,
+}
+
+impl BufferedIo {
+    pub fn new(input: &[u8]) -> Self {
+        BufferedIo {
+            input: input.iter().copied().collect(),
+            output: Vec::new(),
+        }
+    }
+    pub fn output_string(&self) -> String {
+        String::from_utf8_lossy(&self.output).into_owned()
+    }
+}
+
+impl MachineIo for BufferedIo {
+    fn read_byte(&mut self) -> Option<u8> {
+        self.input.pop_front()
+    }
+    fn read_line(&mut self) -> Option<Vec<u8>> {
+        if self.input.is_empty() {
+            return None;
+        }
+        let mut line = Vec::new();
+        while let Some(b) = self.input.pop_front() {
+            if b == b'\n' {
+                break;
+            }
+            line.push(b);
+        }
+        if line.last() == Some(&b'\r') {
+            line.pop();
+        }
+        Some(line)
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        self.output.extend_from_slice(bytes);
+    }
+}
+
+/// Real stdin/stdout I/O for the CLI. Reads are line-buffered so
+/// prompts appear before input is requested; output is flushed
+/// after every write.
+pub struct StdIo {
+    stdin: std::io::BufReader<std::io::Stdin>,
+    pending: VecDeque<u8>,
+}
+
+impl Default for StdIo {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl StdIo {
+    pub fn new() -> Self {
+        StdIo {
+            stdin: std::io::BufReader::new(std::io::stdin()),
+            pending: VecDeque::new(),
+        }
+    }
+}
+
+impl MachineIo for StdIo {
+    fn read_byte(&mut self) -> Option<u8> {
+        if let Some(b) = self.pending.pop_front() {
+            return Some(b);
+        }
+        let mut buf = [0u8; 1];
+        match self.stdin.read(&mut buf) {
+            Ok(1) => Some(buf[0]),
+            _ => None,
+        }
+    }
+    fn read_line(&mut self) -> Option<Vec<u8>> {
+        let mut line: Vec<u8> = self.pending.drain(..).collect();
+        if !line.contains(&b'\n') {
+            let mut rest = Vec::new();
+            match self.stdin.read_until(b'\n', &mut rest) {
+                Ok(0) if line.is_empty() => return None,
+                Ok(_) => line.extend_from_slice(&rest),
+                Err(_) if line.is_empty() => return None,
+                Err(_) => {}
+            }
+        }
+        // Anything after the first newline goes back to the pending queue.
+        if let Some(pos) = line.iter().position(|&b| b == b'\n') {
+            let tail: Vec<u8> = line.drain(pos + 1..).collect();
+            line.pop(); // the newline itself
+            self.pending = tail.into();
+        }
+        if line.last() == Some(&b'\r') {
+            line.pop();
+        }
+        Some(line)
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        let mut out = std::io::stdout().lock();
+        let _ = out.write_all(bytes);
+        let _ = out.flush();
+    }
+}
 
 pub const MEMORY_SIZE: usize = 65536;
 pub const MAX_PURITY: i32 = 255;
@@ -39,6 +160,15 @@ pub struct MSI {
     pub pc: usize,
     pub loop_stack: Vec<usize>,
     pub invocation_depth: u32,
+    /// Comparison flags set by Discernment and Transmutation.
+    pub flag_zero: bool,
+    pub flag_negative: bool,
+    /// Return addresses for Summoning / macro invocation.
+    pub call_stack: Vec<usize>,
+    /// Data stack for Offering / Reclamation.
+    pub data_stack: Vec<i32>,
+    /// Buffered I/O used when no explicit channel is supplied.
+    pub io: BufferedIo,
 }
 
 impl MSI {
@@ -55,6 +185,11 @@ impl MSI {
             pc: 0,
             loop_stack: Vec::new(),
             invocation_depth: 0,
+            flag_zero: false,
+            flag_negative: false,
+            call_stack: Vec::new(),
+            data_stack: Vec::new(),
+            io: BufferedIo::default(),
         }
     }
 
@@ -193,6 +328,71 @@ impl MSI {
         Ok(())
     }
 
+    /// Record comparison flags for a result value.
+    pub fn set_flags(&mut self, value: i32) {
+        self.flag_zero = value == 0;
+        self.flag_negative = value < 0;
+    }
+
+    /// Human-readable state dump (debugger / REPL / trace).
+    pub fn dump_state(&self) -> String {
+        format!(
+            "pc={} purity={} corruption={} temperament={} flags[zero={} negative={}] halted={} quarantined={}\nregisters: R0={} R1={} R2={} R3={} R4={} R5={} R6={} R7={}\ncall_stack={:?} data_stack={:?}",
+            self.pc,
+            self.purity,
+            self.corruption,
+            self.temperament,
+            self.flag_zero,
+            self.flag_negative,
+            self.halted,
+            self.quarantined,
+            self.registers[0],
+            self.registers[1],
+            self.registers[2],
+            self.registers[3],
+            self.registers[4],
+            self.registers[5],
+            self.registers[6],
+            self.registers[7],
+            self.call_stack,
+            self.data_stack,
+        )
+    }
+
+    /// Hex dump of a memory range, clamped to memory bounds.
+    pub fn dump_memory(&self, start: usize, len: usize) -> String {
+        let start = start.min(MEMORY_SIZE);
+        let end = start.saturating_add(len).min(MEMORY_SIZE);
+        let mut out = String::new();
+        for chunk_start in (start..end).step_by(16) {
+            let chunk_end = (chunk_start + 16).min(end);
+            let hex: Vec<String> = self.memory[chunk_start..chunk_end]
+                .iter()
+                .map(|b| format!("{:02x}", b))
+                .collect();
+            let ascii: String = self.memory[chunk_start..chunk_end]
+                .iter()
+                .map(|&b| {
+                    if (0x20..0x7f).contains(&b) {
+                        b as char
+                    } else {
+                        '.'
+                    }
+                })
+                .collect();
+            out.push_str(&format!(
+                "{:04x}: {:<47}  {}\n",
+                chunk_start,
+                hex.join(" "),
+                ascii
+            ));
+        }
+        if out.is_empty() {
+            out.push_str("(empty range)\n");
+        }
+        out
+    }
+
     /// Adjust temperament within 0–255.
     pub fn adjust_temperament(&mut self, delta: i32) {
         self.temperament = (self.temperament + delta).clamp(0, MAX_PURITY);
@@ -206,7 +406,12 @@ impl Default for MSI {
 }
 
 /// Set memory mode for a range of blocks.
-pub fn set_memory_mode(modes: &mut [MemoryMode], start_block: usize, count: usize, mode: MemoryMode) {
+pub fn set_memory_mode(
+    modes: &mut [MemoryMode],
+    start_block: usize,
+    count: usize,
+    mode: MemoryMode,
+) {
     for block in modes.iter_mut().skip(start_block).take(count) {
         *block = mode;
     }

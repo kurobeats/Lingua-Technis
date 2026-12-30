@@ -1,5 +1,5 @@
 /// Basic invocation tests — all system spirits.
-use lingua_technis::invoke::engine::{invoke, InvocationResult};
+use lingua_technis::invoke::engine::{InvocationResult, invoke};
 use lingua_technis::runtime::msi::MSI;
 
 #[test]
@@ -20,7 +20,13 @@ fn test_echo_spirit_returns_params() {
 fn test_summon_spirit_binding() {
     let mut msi = MSI::new();
     let r = invoke(&mut msi, 0x02, &[10, 20]).unwrap();
-    assert_eq!(r, InvocationResult::Binding { register: 1, value: 30 });
+    assert_eq!(
+        r,
+        InvocationResult::Binding {
+            register: 1,
+            value: 30
+        }
+    );
 }
 
 #[test]

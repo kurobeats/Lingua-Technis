@@ -1,13 +1,13 @@
+use lingua_technis::runtime::msi::MSI;
 /// Scrapcode spread tests — corruption propagation.
 use lingua_technis::scrapcode::mutator::spread_corruption;
-use lingua_technis::runtime::msi::MSI;
 
 #[test]
 fn test_corruption_spreads_adjacent() {
     let mut msi = MSI::new();
     // Pre-fill memory with known pattern
-    for i in 0..20 {
-        msi.memory[i] = 0x00;
+    for slot in msi.memory.iter_mut().take(20) {
+        *slot = 0x00;
     }
     spread_corruption(&mut msi, 5, 3);
     // Spread radius = min(3, 16) = 3

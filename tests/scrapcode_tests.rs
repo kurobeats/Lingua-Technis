@@ -1,11 +1,11 @@
-use lingua_technis::scrapcode::detector::{
-    detect_corruption, detect_invocation_possession, analyze_glyph, analyze_payload,
-    CorruptionLevel,
-};
-use lingua_technis::scrapcode::mutator::{mutate_register, mutate_memory, invert_rite};
-use lingua_technis::scrapcode::purge::{minor_purge, major_purge, full_purge, purify_memory};
-use lingua_technis::runtime::msi::MSI;
 use lingua_technis::parser::ast::RiteNode;
+use lingua_technis::runtime::msi::MSI;
+use lingua_technis::scrapcode::detector::{
+    CorruptionLevel, analyze_glyph, analyze_payload, detect_corruption,
+    detect_invocation_possession,
+};
+use lingua_technis::scrapcode::mutator::{invert_rite, mutate_memory, mutate_register};
+use lingua_technis::scrapcode::purge::{full_purge, major_purge, minor_purge, purify_memory};
 
 //
 // Detector tests

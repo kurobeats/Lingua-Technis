@@ -1,6 +1,6 @@
 use crate::parser::ast::RiteSuffix;
 use crate::parser::scrapcode_error::ScrapcodeError;
-use crate::runtime::msi::{MSI, MAX_PURITY};
+use crate::runtime::msi::{MAX_PURITY, MSI};
 
 /// Apply suffix semantics per spec §4.
 ///
@@ -10,7 +10,7 @@ use crate::runtime::msi::{MSI, MAX_PURITY};
 pub fn apply_suffix(msi: &mut MSI, suffix: RiteSuffix) -> Result<(), ScrapcodeError> {
     match suffix {
         RiteSuffix::Sanctify | RiteSuffix::LegacySanctify => {
-            msi.purity = (msi.purity + 3).min(MAX_PURITY as i32);
+            msi.purity = (msi.purity + 3).min(MAX_PURITY);
             msi.corruption = (msi.corruption - 2).max(0);
             msi.temperament = (msi.temperament - 5).max(0); // calms
             Ok(())
@@ -18,24 +18,28 @@ pub fn apply_suffix(msi: &mut MSI, suffix: RiteSuffix) -> Result<(), ScrapcodeEr
         RiteSuffix::Bind(reg) => {
             let val = msi.registers[0];
             msi.registers[(reg as usize) % 8] = val;
-            msi.temperament = (msi.temperament + 3).min(MAX_PURITY as i32); // attentive
+            msi.temperament = (msi.temperament + 3).min(MAX_PURITY); // attentive
             Ok(())
         }
         RiteSuffix::LegacyBind => {
-            let val = msi.registers[0];
-            msi.registers[0] = val;
-            msi.temperament = (msi.temperament + 3).min(MAX_PURITY as i32);
+            // Legacy bind has no target register: R0 stays bound to itself.
+            msi.temperament = (msi.temperament + 3).min(MAX_PURITY);
             Ok(())
         }
         RiteSuffix::Unleash | RiteSuffix::LegacyUnleash => {
-            use crate::runtime::msi::{set_memory_mode, BLOCK_COUNT, MemoryMode};
+            use crate::runtime::msi::{BLOCK_COUNT, MemoryMode, set_memory_mode};
             let current_block = (msi.registers[0] as usize) / 256;
             if current_block < BLOCK_COUNT {
-                set_memory_mode(&mut msi.memory_modes, current_block, 1, MemoryMode::Unleashed);
+                set_memory_mode(
+                    &mut msi.memory_modes,
+                    current_block,
+                    1,
+                    MemoryMode::Unleashed,
+                );
             }
             msi.purity = (msi.purity - 5).max(0);
-            msi.corruption = (msi.corruption + 3).min(MAX_PURITY as i32);
-            msi.temperament = (msi.temperament + 10).min(MAX_PURITY as i32); // rises
+            msi.corruption = (msi.corruption + 3).min(MAX_PURITY);
+            msi.temperament = (msi.temperament + 10).min(MAX_PURITY); // rises
             msi.check_corruption()?;
             Ok(())
         }

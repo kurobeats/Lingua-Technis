@@ -1,0 +1,7 @@
+; Echo stdin to stdout byte by byte until end of input.
+loop:   in      r1, byte
+        cmp     r1, 0
+        jlt     done            ; -1 = end of input
+        out     r1, char
+        jmp     loop
+done:   halt

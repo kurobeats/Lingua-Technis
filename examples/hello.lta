@@ -1,0 +1,5 @@
+; Hello, machine-spirit. Reveal the greeting into memory, then proclaim it.
+        load    r0, 0
+        reveal  "Hello, World!\n"
+        out     r0, str
+        halt

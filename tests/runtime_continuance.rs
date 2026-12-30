@@ -1,6 +1,6 @@
+use lingua_technis::compiler::{execute, parse};
 /// Runtime Continuance tests — loop behavior.
 use lingua_technis::runtime::msi::MSI;
-use lingua_technis::compiler::{parse, execute};
 
 #[test]
 fn test_continuance_sets_up_loop() {

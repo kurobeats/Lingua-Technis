@@ -1,4 +1,4 @@
-# Glyph Reference — Lingua-Technis v1.0
+# Glyph Reference — Lingua-Technis v0.2
 
 Complete glyph table aligned with the canonical specification.
 

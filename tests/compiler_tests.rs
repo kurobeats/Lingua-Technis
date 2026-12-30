@@ -1,4 +1,4 @@
-use lingua_technis::compiler::{compile, parse, execute};
+use lingua_technis::compiler::{compile, execute, parse};
 use lingua_technis::runtime::msi::MSI;
 
 #[test]

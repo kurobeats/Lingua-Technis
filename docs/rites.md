@@ -1,4 +1,4 @@
-# Rite Reference — Lingua-Technis v1.0
+# Rite Reference — Lingua-Technis v0.2
 
 Detailed semantics for each Rite-Class.
 
@@ -117,7 +117,7 @@ Detailed semantics for each Rite-Class.
 |--------|-------------|--------|------------|-------|
 | 0x0000 | -5          | +2     | —          | Minor |
 | 0x0001 | -20         | +10    | —          | Major |
-| 0xFFFF | Reset to 0  | 100    | Cleared    | Full  |
+| 0xFFFF | Reset to 0  | 200    | Cleared    | Full  |
 
 **Behavior**:
 1. Applies purification based on code.

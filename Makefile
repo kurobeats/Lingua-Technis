@@ -16,3 +16,12 @@ clean:
 
 repl:
 	cargo run -- repl
+
+asm:
+	cargo run -- asm examples/fib.lta
+
+disasm:
+	cargo run -- disasm examples/glyph/fib.ltp
+
+debug:
+	cargo run -- debug examples/fib.lta

@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        run: cargo test
+      - name: Examples (both forms)
+        run: |
+          cargo run -q -- run examples/hello.lta
+          cargo run -q -- run examples/glyph/hello.ltp
+          cargo run -q -- run examples/fib.lta
+          cargo run -q -- run examples/fizzbuzz.lta > /dev/null
+          printf '10\n42\n' | cargo run -q -- run examples/guess.lta
+          echo "echo" | cargo run -q -- run examples/cat.lta

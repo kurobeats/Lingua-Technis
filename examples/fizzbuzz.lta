@@ -1,0 +1,33 @@
+; FizzBuzz 1..30. Strings live in memory; r5/r6/r7 hold addresses.
+        load    r5, 0
+        reveal  "Fizz"
+        load    r0, 16
+        reveal  "Buzz"
+        load    r6, 16
+        load    r0, 32
+        reveal  "FizzBuzz"
+        load    r7, 32
+        load    r1, 1           ; i
+loop:   cmp     r1, 31
+        jge     done
+        mod     r2, r1, 15
+        cmp     r2, 0
+        jz      fizzbuzz
+        mod     r2, r1, 3
+        cmp     r2, 0
+        jz      fizz
+        mod     r2, r1, 5
+        cmp     r2, 0
+        jz      buzz
+        out     r1, num
+        jmp     next
+fizzbuzz:
+        out     r7, str
+        jmp     next
+fizz:   out     r5, str
+        jmp     next
+buzz:   out     r6, str
+next:   out     newline
+        add     r1, r1, 1
+        jmp     loop
+done:   halt

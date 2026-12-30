@@ -31,7 +31,7 @@ Add two numbers: 5 + 3 = 8.
 
 Run: `ltp run examples/arithmetic.lt`
 
-Output: Purity=100, R0=8, HALTED.
+Output: Purity=200, R0=8, HALTED.
 
 ---
 
@@ -91,15 +91,15 @@ Rescue a corrupted Machine-Spirit.
 
 ```
 λ> ◎ 00000000_00101010     # R0 = 42
-  → Ok (purity=100, corruption=0)
+  → Ok (purity=200, corruption=0)
 λ> ⊕ 00000000_00000000     # R0 = R0 + R0 = 84
-  → Ok (purity=100, corruption=0)
+  → Ok (purity=200, corruption=0)
 λ> :state
 MSI State:
-  Purity:      100
+  Purity:      200
   Corruption:  0
   Registers:   [84 0 0 0 0 0 0 0]
   Halted:      false
 λ> ⊘
-  → Ok (purity=100, corruption=0)
+  → Ok (purity=200, corruption=0)
 ```

@@ -5,7 +5,7 @@
 /// - **Binary-warp**: corrupted binary payload (non-binary chars, wrong length)
 /// - **Logic inversion**: suspicious patterns that may invert operations
 /// - **Invocation possession**: corrupted invocation IDs
-
+///
 /// Corruption severity levels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum CorruptionLevel {
@@ -114,7 +114,10 @@ mod tests {
 
     #[test]
     fn test_detect_corruption_tainted() {
-        assert_eq!(detect_corruption("Revelation", "11111111_11111111_11111111_11111111"), 2);
+        assert_eq!(
+            detect_corruption("Revelation", "11111111_11111111_11111111_11111111"),
+            2
+        );
     }
 
     #[test]

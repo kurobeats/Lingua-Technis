@@ -1,0 +1,28 @@
+; Guess the sacred number (it is 42). One number per line.
+.equ SECRET, 42
+        load    r0, 0
+        reveal  "I am thinking of a number. Guess: "
+prompt: out     r0, str
+        in      r1, num
+        cmp     r1, 0
+        jlt     giveup          ; end of input
+        cmp     r1, SECRET
+        jz      correct
+        jlt     low
+        load    r0, 64
+        reveal  "Too high.\n"
+        out     r0, str
+        load    r0, 0
+        jmp     prompt
+low:    load    r0, 96
+        reveal  "Too low.\n"
+        out     r0, str
+        load    r0, 0
+        jmp     prompt
+correct:
+        load    r0, 128
+        reveal  "Correct. The Omnissiah is pleased.\n"
+        out     r0, str
+        halt
+giveup: out     newline
+        halt
