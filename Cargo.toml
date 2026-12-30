@@ -1,6 +1,6 @@
 [package]
 name = "lingua-technis"
-version = "0.2.0"
+version = "0.0.1"
 edition = "2024"
 authors = ["Adeptus Mechanicus <no-reply@mars.gov>"]
 description = "Lingua-Technis: A ritual-binary programming language for machine-spirit interfacing."
