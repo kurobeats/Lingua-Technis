@@ -1,4 +1,4 @@
-# Rite Reference — Lingua-Technis v0.2
+# Rite Reference — Lingua-Technis v0.0.1
 
 Detailed semantics for each Rite-Class.
 

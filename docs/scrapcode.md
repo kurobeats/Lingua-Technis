@@ -1,4 +1,4 @@
-# Scrapcode Reference — Lingua-Technis v0.2
+# Scrapcode Reference — Lingua-Technis v0.0.1
 
 Scrapcode is the corruption that afflicts Machine-Spirits when improper rites
 are performed or malformed data enters the system.

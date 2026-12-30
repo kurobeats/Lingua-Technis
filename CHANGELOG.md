@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.2.0 — The Litany Made Plain
+## v0.0.1 — The Litany Made Plain
 
 Fundamental improvement pass: the language is now computationally
 complete and actually talks to the outside world.

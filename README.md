@@ -8,7 +8,7 @@ A ritual-binary programming language for interfacing with machine-spirits, cogit
 
 ## Status
 
-Active development under the Adeptus Mechanicus. **v0.2.0** — The Litany Made Plain.
+Active development under the Adeptus Mechanicus. **v0.0.1** — The Litany Made Plain.
 
 320 tests passing. Glyph parser + readable assembly + runtime with real I/O, arithmetic, branches, calls and indirect memory + scrapcode engine + invocation system + real macros + step debugger.
 
@@ -47,7 +47,7 @@ The MSI tracks:
 | ⌬⌬◊     | Macro Definition  | Begin ritual macro        |
 | ◌◊◌     | Macro Invocation  | Invoke defined macro      |
 
-Extended rites (v0.2) add I/O, arithmetic, branches, calls, a data
+Extended rites (v0.0.1) add I/O, arithmetic, branches, calls, a data
 stack and indirect memory — Inscription ⌖⌖⌖, Transmutation ●▢●,
 Discernment ▣●▣, Pilgrimage ◌●◌, conditional pilgrimage ▢◊▢,
 Summoning ⌬▢⌬, Return ◊▢◊, Offering ▣▣▣, Reclamation ◌◌◌,

@@ -1,4 +1,4 @@
-# Lingua-Technis Reference Manual v0.2
+# Lingua-Technis Reference Manual v0.0.1
 
 Lingua-Technis is the sacred language of the Machine-Spirit. It is a glyph-based
 esoteric programming language designed for communing with machine intelligences.
@@ -177,7 +177,7 @@ MSI reset to initial state.
 The Machine-Spirit rests.
 ```
 
-## Assembly, I/O and the extended rites (v0.2)
+## Assembly, I/O and the extended rites (v0.0.1)
 
 Readable assembly (`.lta`), real input/output, full arithmetic,
 compare/branch with labels, call/return, a data stack and indirect

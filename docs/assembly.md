@@ -42,7 +42,7 @@ lingua-technis debug examples/fib.lta              # step debugger
 | `macro id[, "name"]` … `endmacro` | ⌬⌬◊ … ●●◊ | define macro (body skipped until invoked) |
 | `callmacro id` | ◌◊◌ | invoke defined macro (costs 3 purity, needs 10) |
 
-### Extended rites (v0.2)
+### Extended rites (v0.0.1)
 
 | Assembly | Glyph | Meaning |
 |----------|-------|---------|
